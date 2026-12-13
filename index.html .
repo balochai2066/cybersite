@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberSite | Personal File Manager</title>
+<style>
+:root{--bg:#080d19;--panel:#111d31;--panel2:#172640;--line:#293d5c;--blue:#2997f4;--muted:#9aacc6;--white:#f4f7fc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
+button,input{font:inherit}button{cursor:pointer}
+header{height:70px;background:#101a2c;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 25px;position:sticky;top:0;z-index:2}
+.logo{font-size:24px;font-weight:800;color:#55b3ff}.user-pill{background:#1b3455;border-radius:30px;padding:10px 15px;color:#dceaff}
+.layout{display:flex;min-height:calc(100vh - 70px)}aside{width:235px;background:#101a2c;padding:24px 14px;border-right:1px solid var(--line);flex-shrink:0}
+.side-title{font-size:12px;color:var(--muted);letter-spacing:1.5px;margin:0 12px 14px}
+.nav{width:100%;display:block;text-align:left;color:#d9e5f7;background:transparent;border:0;padding:13px 14px;border-radius:9px;margin:4px 0}
+.nav:hover,.nav.active{background:#174b80;color:white}
+main{padding:30px;width:100%;max-width:1400px;margin:auto}
+h1{margin:0 0 8px;font-size:29px}.muted{color:var(--muted)}.toolbar{display:flex;gap:12px;margin:24px 0;flex-wrap:wrap}
+.search{flex:1;min-width:210px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;color:white;outline:none}
+.primary,.secondary,.danger{border:0;border-radius:9px;padding:12px 17px;color:white;font-weight:600}
+.primary{background:var(--blue)}.primary:hover{background:#1478ce}.secondary{background:#263b59}.danger{background:#a93643}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:22px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:19px}
+.card .emoji{font-size:25px}.card strong{display:block;font-size:25px;margin:10px 0 4px}.card span{color:var(--muted);font-size:14px}
+.section{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:20px;margin-top:20px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.file-list{display:grid;gap:9px}.file{display:flex;align-items:center;gap:13px;padding:13px;background:#14233a;border-radius:10px;min-width:0}
+.file-icon{font-size:25px}.file-info{flex:1;min-width:0}.file-name{font-weight:600;overflow-wrap:anywhere}.file-meta{font-size:12px;color:var(--muted);margin-top:5px}
+.file-actions{display:flex;gap:7px;flex-wrap:wrap}.file-actions button{padding:8px 10px;border:0;border-radius:7px;color:white;background:#294565}.file-actions .remove{background:#853743}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.hidden{display:none!important}.profile-box{max-width:550px}.profile-box label{display:block;color:var(--muted);margin:15px 0 6px}.profile-box input{width:100%;padding:12px;background:#0b1424;border:1px solid var(--line);border-radius:8px;color:white}
+.note{background:#332b16;border:1px solid #75602b;color:#f4dfa0;padding:13px;border-radius:9px;line-height:1.5;font-size:13px;margin-top:20px}
+#loginScreen{position:fixed;inset:0;background:rgba(4,9,18,.97);display:flex;align-items:center;justify-content:center;z-index:5;padding:18px}
+.login-box{width:100%;max-width:390px;background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:30px}
+.login-box h1{color:#55b3ff;text-align:center}.login-box p{text-align:center;color:var(--muted);line-height:1.5}
+.login-box input{width:100%;margin-top:13px;padding:13px;border:1px solid var(--line);border-radius:8px;background:#0b1424;color:white}
+.login-box button{width:100%;margin-top:17px}
+footer{text-align:center;color:#7488a5;padding:25px;font-size:12px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}aside{width:190px}}
+@media(max-width:600px){header{padding:0 15px}.logo{font-size:20px}.layout{display:block}aside{width:100%;padding:10px;display:flex;overflow-x:auto;gap:5px;border-right:0;border-bottom:1px solid var(--line)}.side-title{display:none}.nav{white-space:nowrap;width:auto;padding:10px;font-size:13px}main{padding:18px 13px}.cards{gap:9px}.card{padding:13px}.card strong{font-size:21px}.file{align-items:flex-start;flex-wrap:wrap}.file-actions{width:100%;padding-left:38px}}
+</style>
+</head>
+<body>
+<div id="loginScreen">
+  <div class="login-box">
+    <h1>☁ CyberSite</h1>
+    <p>Your Personal Digital Storage<br>Enter your details to open this local demo.</p>
+    <input id="loginName" placeholder="Your full name" autocomplete="name">
+    <input id="loginEmail" type="email" placeholder="Your email address" autocomplete="email">
+    <button class="primary" id="enterBtn">Open CyberSite</button>
+    <div class="note">Demo mode: this page stores files only in this browser on this device. It is not an online account or secure cloud backup.</div>
+  </div>
+</div>
+<header><div class="logo">☁ CyberSite</div><div class="user-pill" id="headerUser">My Profile</div></header>
+<div class="layout">
+<aside>
+  <div class="side-title">MAIN MENU</div>
+  <button class="nav active" data-page="Dashboard">🏠 Dashboard</button>
+  <button class="nav" data-filter="All">📁 All Files</button>
+  <button class="nav" data-filter="Document">📄 Documents</button>
+  <button class="nav" data-filter="PDF">📕 PDF Files</button>
+  <button class="nav" data-filter="Image">🖼 Pictures</button>
+  <button class="nav" data-filter="Video">🎬 Videos</button>
+  <button class="nav" data-page="Profile">👤 My Profile</button>
+  <button class="nav" id="logoutBtn">↪ Logout</button>
+</aside>
+<main>
+  <section id="dashboardPage">
+    <h1 id="pageTitle">Dashboard</h1>
+    <p class="muted">Welcome to your personal file manager.</p>
+    <div class="toolbar">
+      <input class="search" id="searchInput" placeholder="🔍 Search files by name..." aria-label="Search files">
+      <button class="primary" id="uploadBtn">＋ Upload Files</button>
+      <input id="fileInput" type="file" multiple hidden>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="emoji">📁</div><strong id="totalCount">0</strong><span>Total files</span></div>
+      <div class="card"><div class="emoji">📕</div><strong id="pdfCount">0</strong><span>PDF files</span></div>
+      <div class="card"><div class="emoji">🖼️</div><strong id="imageCount">0</strong><span>Pictures</span></div>
+      <div class="card"><div class="emoji">🎬</div><strong id="videoCount">0</strong><span>Videos</span></div>
+    </div>
+    <div class="section">
+      <div class="section-head"><h2 id="listTitle">Recent Files</h2><span class="muted" id="fileCountLabel">0 files</span></div>
+      <div class="file-list" id="fileList"><div class="empty">No files yet. Select “Upload Files” to add files.</div></div>
+    </div>
+    <div class="note">Important: This is a browser-based starter version. Clearing browser data may erase saved files. Do not use it as the only copy of important documents.</div>
+  </section>
+  <section id="profilePage" class="hidden">
+    <h1>My Profile</h1><p class="muted">Your local demo profile details.</p>
+    <div class="section profile-box">
+      <label for="profileName">Full name</label><input id="profileName">
+      <label for="profileEmail">Email address</label><input id="profileEmail" type="email">
+      <button class="primary" id="saveProfile" style="margin-top:18px">Save Profile</button>
+      <p class="muted" id="profileMessage" style="margin-top:12px"></p>
+    </div>
+  </section>
+</main>
+</div>
+<footer>CyberSite • Your Personal Digital Storage</footer>
+<script>
+const DB_NAME='CyberSiteLocalDB', STORE='files';
+let db, currentUser={name:'',email:''}, currentFilter='All', searchTerm='';
+const $=id=>document.getElementById(id);
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open(DB_NAME,1);
+    request.onupgradeneeded=()=>{const d=request.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});};
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+  });
+}
+function transaction(mode='readonly'){return db.transaction(STORE,mode).objectStore(STORE);}
+function getAllFiles(){return new Promise((resolve,reject)=>{const r=transaction().getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+function classify(file){
+  const type=file.type||'', name=file.name.toLowerCase();
+  if(type==='application/pdf'||name.endsWith('.pdf'))return 'PDF';
+  if(type.startsWith('image/'))return 'Image';
+  if(type.startsWith('video/'))return 'Video';
+  return 'Document';
+}
+function icon(type){return ({PDF:'📕',Image:'🖼️',Video:'🎬',Document:'📄'})[type]||'📁';}
+function formatSize(bytes){if(bytes<1024)return bytes+' B';if(bytes<1048576)return (bytes/1024).toFixed(1)+' KB';return (bytes/1048576).toFixed(1)+' MB';}
+async function refresh(){
+  const files=await getAllFiles();
+  $('totalCount').textContent=files.length;
+  $('pdfCount').textContent=files.filter(f=>f.category==='PDF').length;
+  $('imageCount').textContent=files.filter(f=>f.category==='Image').length;
+  $('videoCount').textContent=files.filter(f=>f.category==='Video').length;
+  let shown=files.filter(f=>(currentFilter==='All'||f.category===currentFilter)&&f.name.toLowerCase().includes(searchTerm));
+  shown.sort((a,b)=>b.created-a.created);
+  $('fileCountLabel').textContent=shown.length+' files';
+  $('listTitle').textContent=currentFilter==='All'?'Recent Files':currentFilter+' Files';
+  const list=$('fileList');list.innerHTML='';
+  if(!shown.length){list.innerHTML='<div class="empty">No matching files found.</div>';return;}
+  for(const f of shown){
+    const row=document.createElement('div');row.className='file';
+    const ic=document.createElement('div');ic.className='file-icon';ic.textContent=icon(f.category);
+    const info=document.createElement('div');info.className='file-info';
+    const name=document.createElement('div');name.className='file-name';name.textContent=f.name;
+    const meta=document.createElement('div');meta.className='file-meta';meta.textContent=f.category+' • '+formatSize(f.size)+' • '+new Date(f.created).toLocaleString();
+    info.append(name,meta);
+    const actions=document.createElement('div');actions.className='file-actions';
+    const download=document.createElement('button');download.textContent='Download';download.onclick=()=>downloadFile(f);
+    const rename=document.createElement('button');rename.textContent='Rename';rename.onclick=()=>renameFile(f);
+    const del=document.createElement('button');del.textContent='Delete';del.className='remove';del.onclick=()=>deleteFile(f.id);
+    actions.append(download,rename,del);row.append(ic,info,actions);list.append(row);
+  }
+}
+function saveFile(file){
+  return new Promise((resolve,reject)=>{
+    const record={name:file.name,type:file.type,size:file.size,category:classify(file),created:Date.now(),blob:file};
+    const r=transaction('readwrite').add(record);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);
+  });
+}
+async function downloadFile(file){
+  const url=URL.createObjectURL(file.blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();URL.revokeObjectURL(url);
+}
+async function deleteFile(id){
+  if(!confirm('Delete this file from this browser?'))return;
+  await new Promise((resolve,reject)=>{const r=transaction('readwrite').delete(id);r.onsuccess=resolve;r.onerror=()=>reject(r.error);});
+  refresh();
+}
+async function renameFile(file){
+  const next=prompt('Enter a new file name:',file.name);if(!next||!next.trim())return;
+  await new Promise((resolve,reject)=>{
+    const r=transaction('readwrite').put({...file,name:next.trim()});r.onsuccess=resolve;r.onerror=()=>reject(r.error);
+  });refresh();
+}
+function setActive(button){document.querySelectorAll('.nav').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');}
+function showPage(page,button){
+  $('dashboardPage').classList.toggle('hidden',page!=='Dashboard');
+  $('profilePage').classList.toggle('hidden',page!=='Profile');
+  if(button)setActive(button);
+}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page,b)));
+document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{
+  currentFilter=b.dataset.filter;showPage('Dashboard',b);refresh();
+}));
+$('uploadBtn').onclick=()=>$('fileInput').click();
+$('fileInput').addEventListener('change',async e=>{
+  const files=[...e.target.files];
+  try{for(const file of files)await saveFile(file);await refresh();}
+  catch(err){alert('Could not save files. Your browser storage may be full or unavailable.');}
+  e.target.value='';
+});
+$('searchInput').addEventListener('input',e=>{searchTerm=e.target.value.toLowerCase().trim();refresh();});
+function enter(){
+  const name=$('loginName').value.trim(),email=$('loginEmail').value.trim();
+  if(!name||!email||!email.includes('@')){alert('Please enter your name and a valid email.');return;}
+  currentUser={name,email};localStorage.setItem('cybersiteDemoProfile',JSON.stringify(currentUser));
+  $('loginScreen').classList.add('hidden');updateProfile();
+}
+function updateProfile(){
+  $('headerUser').textContent='👤 '+currentUser.name;
+  $('profileName').value=currentUser.name;$('profileEmail').value=currentUser.email;
+}
+$('enterBtn').onclick=enter;
+$('loginEmail').addEventListener('keydown',e=>{if(e.key==='Enter')enter();});
+$('saveProfile').onclick=()=>{
+  currentUser={name:$('profileName').value.trim(),email:$('profileEmail').value.trim()};
+  if(!currentUser.name||!currentUser.email.includes('@')){alert('Enter a name and valid email.');return;}
+  localStorage.setItem('cybersiteDemoProfile',JSON.stringify(currentUser));updateProfile();$('profileMessage').textContent='Profile saved on this browser.';
+};
+$('logoutBtn').onclick=()=>{$('loginScreen').classList.remove('hidden');};
+(async()=>{
+  try{
+    db=await openDB();
+    const saved=localStorage.getItem('cybersiteDemoProfile');
+    if(saved){currentUser=JSON.parse(saved);$('loginName').value=currentUser.name;$('loginEmail').value=currentUser.email;enter();}
+    await refresh();
+  }catch(e){alert('Your browser does not support local file storage. Please use an updated browser.');}
+})();
+</script>
+</body>
+</html>
